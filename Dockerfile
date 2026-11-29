@@ -19,24 +19,28 @@ WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
 COPY daemon ./daemon
+COPY ci/go-notices.sh ./ci/
 # Trim tags come from the pinned tailcat module so they track upstream bumps.
 # ts_omit_ssh: this ACAP forwards to the camera's own sshd instead.
 RUN set -eux; \
     tags="$(cat "$(go list -m -f '{{.Dir}}' github.com/tailscale/tailcat)/build-tags.txt"),ts_omit_ssh"; \
     if [ "${ARCH}" = "aarch64" ]; then export GOARCH=arm64; else export GOARCH=arm GOARM=7; fi; \
     GOOS=linux go build -mod=readonly -trimpath -tags="$tags" \
-        -ldflags='-s -w' -o /out/Tailcat ./daemon
+        -ldflags='-s -w' -o /out/Tailcat ./daemon; \
+    GOOS=linux sh ci/go-notices.sh "THIRD-PARTY SOFTWARE IN THE TAILCAT ACAP" \
+        -tags="$tags" ./daemon > /out/THIRD_PARTY_LICENSES.txt
 
 FROM ${SDK_REPO}/${SDK}:${SDK_VERSION}-${ARCH}-ubuntu${UBUNTU_VERSION} AS package
 ARG ARCH
 COPY app /opt/app/
 COPY LICENSE /opt/app/LICENSE
 COPY --from=gobuilder /out/Tailcat /opt/app/Tailcat
+COPY --from=gobuilder /out/THIRD_PARTY_LICENSES.txt /opt/app/THIRD_PARTY_LICENSES.txt
 WORKDIR /opt/app
 RUN sed -i "s/\"BUILDARCH\"/\"${ARCH}\"/" manifest.json && \
     find . -name .DS_Store -delete && \
     chmod 755 Tailcat && \
-    . /opt/axis/acapsdk/environment-setup* && acap-build ./
+    . /opt/axis/acapsdk/environment-setup* && acap-build ./ -a THIRD_PARTY_LICENSES.txt
 
 FROM scratch
 COPY --from=package /opt/app/*.eap /

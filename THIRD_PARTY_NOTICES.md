@@ -3,6 +3,9 @@
 The packaging and app code in this repository is licensed under the BSD 3-Clause
 License; bundled upstream components retain their own licenses.
 
+The package ships the license of every compiled-in Go module in
+`THIRD_PARTY_LICENSES.txt`, generated at build time by `ci/go-notices.sh`.
+
 ## Axis ACAP Native SDK
 
 - Project: <https://developer.axis.com/acap/>
