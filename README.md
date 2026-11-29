@@ -14,6 +14,8 @@ Ad-hoc remote access tunnel for Axis devices, built on Tailscale's
 > stability promises and is still pre-1.0. Treat this package as a
 > pre-release and expect breaking changes between versions.
 
+**[Visit the Homepage](https://mo3he.github.io/Axis_Cam_Tailcat/)**
+
 > **Disclaimer:** Independent, community-developed ACAP package. Not an official
 > Axis product and not affiliated with, endorsed by, or supported by Axis
 > Communications AB. Use at your own risk.
@@ -181,7 +183,13 @@ NVR, and access-control class devices that do not expose it. The trade-off is
 that these settings are not in the device parameter store and therefore are not
 included in a device configuration backup.
 
-## Security
+## Ports & security
+
+- The app opens no ports on the device's external interfaces.
+- The settings endpoint binds `127.0.0.1:2208` and is reachable only through
+  the device's authenticated reverse proxy, restricted to `admin`.
+- Outbound connectivity is required: TCP 443 to DERP relays and UDP 3478 for
+  STUN. Direct peer-to-peer paths use an ephemeral UDP port.
 
 **The tailcat address is a credential.** It embeds the server's public key and
 a WireGuard pre-shared key. Anyone holding it can reach the forwarded ports, so
@@ -218,14 +226,6 @@ connection counts, so an address shared further than intended is visible.
 Whether a given path is direct or relayed is not shown: upstream's
 `Server.Status` reports no peer detail, because it builds its status with
 `WantPeers` unset.
-
-## Ports and privileges
-
-- The app opens no ports on the device's external interfaces.
-- The settings endpoint binds `127.0.0.1:2208` and is reachable only through
-  the device's authenticated reverse proxy, restricted to `admin`.
-- Outbound connectivity is required: TCP 443 to DERP relays and UDP 3478 for
-  STUN. Direct peer-to-peer paths use an ephemeral UDP port.
 
 ## Build from source
 
