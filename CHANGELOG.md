@@ -1,11 +1,5 @@
 # Changelog
 
-## Unreleased
-
-- The package now ships `THIRD_PARTY_LICENSES.txt` with the license of every
-  Go module compiled into the binary (tailscale.com and its dependencies),
-  generated at build time.
-
 ## 0.8.1 - 2026-11-29
 
 - Update to upstream 0.8.0.
@@ -13,6 +7,9 @@
   is refused when saving, with the reason shown. Before, it was saved and the
   tunnel then failed to start, silently at boot with Start automatically on.
   Lists saved by older versions still load as they are.
+- The package now ships `THIRD_PARTY_LICENSES.txt` with the license of every
+  Go module compiled into the binary (tailscale.com and its dependencies),
+  generated at build time.
 
 ## 0.8.0 - 2026-11-23
 
