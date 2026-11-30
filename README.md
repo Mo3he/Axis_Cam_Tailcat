@@ -62,7 +62,7 @@ The app runs as the unprivileged `sdk` user. It does not require root access.
 
 ### Tested on
 
-Device tests of v0.8.1 (2026-11-30) on real cameras:
+Device tests of v0.8.0-1 (2026-11-30) on real cameras:
 
 | Device | AXIS OS | Architecture | Result |
 |---|---|---|---|
