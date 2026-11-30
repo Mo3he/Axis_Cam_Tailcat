@@ -55,14 +55,22 @@ no root privilege.
 
 | Package | AXIS OS | Architecture | Status |
 |---|---|---|---|
-| ACAP 4 | 12.10.68 - 13 | aarch64 | Tested on hardware |
-| ACAP 4 | 12.10.68 - 13 | armv7hf | Builds, **not yet run on a device** |
+| ACAP 4 | 11.11 - 13 | aarch64 | Supported |
+| ACAP 4 | 11.11 - 13 | armv7hf | Supported |
 
 The app runs as the unprivileged `sdk` user. It does not require root access.
 
-> **armv7hf is unverified.** It cross-compiles and packages correctly, and the
-> binary is confirmed 32-bit ARM, but no armv7hf device was available to run it
-> on. If you install it, please report whether it works.
+### Tested on
+
+Device tests of v0.8.1 (2026-11-30) on real cameras, by the
+[device-test harness](https://github.com/Mo3he/axis-acap-standards/blob/main/STANDARD.md):
+
+| Device | AXIS OS | Architecture | Result |
+|---|---|---|---|
+| AXIS P7304 Video Encoder | 11.11.238 | armv7hf | passed |
+| AXIS P3288-LV Dome Camera | 12.11.77 | aarch64 | passed |
+| AXIS D6310 Air Quality Sensor | 13.0.114 | aarch64 | passed |
+| AXIS M3098-LV Dome Camera | 13.0.114 | aarch64 | passed |
 
 ## Installation
 
