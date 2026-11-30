@@ -1,8 +1,8 @@
 # Changelog
 
-## 0.8.1 - 2026-11-29
+## 0.8.0-1 - 2026-11-30
 
-- Update to upstream 0.8.0.
+- Changes to the app; still upstream 0.8.0.
 - An allowed client entry that is not a node key (`nodekey:` and 64 hex digits)
   is refused when saving, with the reason shown. Before, it was saved and the
   tunnel then failed to start, silently at boot with Start automatically on.
