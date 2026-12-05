@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Declared minimum AXIS OS (`compatibleOsVersions`) lowered from 12.10.68 to 11.11, the oldest AXIS OS the app is device-tested on. AXIS OS before 12.10 ignores the field; on 10.x the settings page cannot reach the app (reverse proxies need 11.8 or later).
+
 ## 0.8.0-1 - 2026-11-30
 
 - Changes to the app; still upstream 0.8.0.
