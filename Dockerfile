@@ -12,7 +12,7 @@ ARG UBUNTU_VERSION=24.04
 ARG SDK_REPO=axisecp
 ARG SDK=acap-native-sdk
 
-FROM --platform=linux/amd64 golang:${GO_VERSION} AS gobuilder
+FROM --platform=linux/amd64 golang:$GO_VERSION AS gobuilder
 ARG ARCH
 ENV CGO_ENABLED=0
 WORKDIR /src
@@ -24,20 +24,20 @@ COPY ci/go-notices.sh ./ci/
 # ts_omit_ssh: this ACAP forwards to the camera's own sshd instead.
 RUN set -eux; \
     tags="$(cat "$(go list -m -f '{{.Dir}}' github.com/tailscale/tailcat)/build-tags.txt"),ts_omit_ssh"; \
-    if [ "${ARCH}" = "aarch64" ]; then export GOARCH=arm64; else export GOARCH=arm GOARM=7; fi; \
+    if [ "$ARCH" = aarch64 ]; then export GOARCH=arm64; else export GOARCH=arm GOARM=7; fi; \
     GOOS=linux go build -mod=readonly -trimpath -tags="$tags" \
         -ldflags='-s -w' -o /out/Tailcat ./daemon; \
-    GOOS=linux sh ci/go-notices.sh "THIRD-PARTY SOFTWARE IN THE TAILCAT ACAP" \
+    GOOS=linux sh ci/go-notices.sh 'THIRD-PARTY SOFTWARE IN THE TAILCAT ACAP' \
         -tags="$tags" ./daemon > /out/THIRD_PARTY_LICENSES.txt
 
-FROM ${SDK_REPO}/${SDK}:${SDK_VERSION}-${ARCH}-ubuntu${UBUNTU_VERSION} AS package
+FROM $SDK_REPO/$SDK:$SDK_VERSION-$ARCH-ubuntu$UBUNTU_VERSION AS package
 ARG ARCH
 COPY app /opt/app/
 COPY LICENSE /opt/app/LICENSE
 COPY --from=gobuilder /out/Tailcat /opt/app/Tailcat
 COPY --from=gobuilder /out/THIRD_PARTY_LICENSES.txt /opt/app/THIRD_PARTY_LICENSES.txt
 WORKDIR /opt/app
-RUN sed -i "s/\"BUILDARCH\"/\"${ARCH}\"/" manifest.json && \
+RUN sed -i "s/\"BUILDARCH\"/\"$ARCH\"/" manifest.json && \
     find . -name .DS_Store -delete && \
     # The camera shows only the package's LICENSE, so the third-party
     # licenses go into it, after the app's own license.
