@@ -10,6 +10,11 @@
 - New Access log setting, off by default. It logs each client allowed or
   refused and each connection, with the client's key and whether the path is
   direct or relayed.
+- Security: update `golang.org/x/net` to 0.64.0 (GO-2026-7051, IDNA CPU
+  exhaustion) and build with Go 1.27.5 (GO-2026-7052). `golang.org/x/crypto`
+  stays at 0.59.0 through a module replacement: 0.60.0 panics in
+  `nacl/box.Precompute` on a low-order key, which tailscale.com uses for peer
+  disco keys.
 - Declared minimum AXIS OS (`compatibleOsVersions`) lowered from 12.10.68 to 11.11, the oldest AXIS OS the app is device-tested on. AXIS OS before 12.10 ignores the field; on 10.x the settings page cannot reach the app (reverse proxies need 11.8 or later).
 
 ## 0.8.0-1 - 2026-11-30
