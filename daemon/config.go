@@ -30,8 +30,8 @@ const (
 // Config is the persisted user configuration, stored as JSON in localdata (not
 // axparameter) so it works on devices without /axis-cgi/param.cgi.
 type Config struct {
-	AutoStart bool  `json:"autoStart"`
-	Ports     []int `json:"ports"`
+	AutoStart bool        `json:"autoStart"`
+	Ports     []PortEntry `json:"ports"`
 
 	// PinAddress persists the private key so the address survives restarts;
 	// otherwise each start uses a fresh ephemeral key.
@@ -49,6 +49,9 @@ type Config struct {
 	RegionID   int    `json:"regionId"`
 
 	Verbose bool `json:"verbose"`
+
+	// AccessLog logs who connects and what they reach; see accessLog.
+	AccessLog bool `json:"accessLog"`
 }
 
 // DefaultConfig is safe by default: nothing is exposed until Start, the
@@ -56,7 +59,7 @@ type Config struct {
 func DefaultConfig() Config {
 	return Config{
 		AutoStart:       false,
-		Ports:           []int{80, 443, 554, 22},
+		Ports:           []PortEntry{"80", "443", "554", "22"},
 		PinAddress:      false,
 		ExitNodeMode:    ExitNodeOff,
 		ExitNodeAllow:   []string{},
@@ -64,26 +67,21 @@ func DefaultConfig() Config {
 		AutoStopMode:    AutoStopOff,
 		AutoStopMinutes: 60,
 		Verbose:         false,
+		AccessLog:       false,
 	}
 }
 
 // Validate normalises the config and rejects values that would produce a
 // surprising tunnel. Applied to API input and to the stored config on load.
 func (c *Config) Validate() error {
-	seen := map[int]bool{}
-	ports := make([]int, 0, len(c.Ports))
-	for _, p := range c.Ports {
-		if p < 1 || p > 65535 {
-			return fmt.Errorf("port %d out of range", p)
-		}
-		if seen[p] {
-			continue
-		}
-		seen[p] = true
-		ports = append(ports, p)
+	forwards, err := parseForwards(c.Ports)
+	if err != nil {
+		return err
 	}
-	slices.Sort(ports)
-	c.Ports = ports
+	c.Ports = make([]PortEntry, 0, len(forwards))
+	for _, f := range forwards {
+		c.Ports = append(c.Ports, f.entry())
+	}
 
 	switch c.ExitNodeMode {
 	case ExitNodeOff, ExitNodeRestricted, ExitNodeFull:
@@ -120,6 +118,14 @@ func (c *Config) Validate() error {
 	return nil
 }
 
+// storedConfig is the file layout. Mappings are kept out of "ports", which
+// older versions read as numbers only, so a downgrade still starts (without
+// the mappings) instead of failing to parse the file.
+type storedConfig struct {
+	Config
+	PortMappings []PortEntry `json:"portMappings,omitempty"`
+}
+
 // Store persists Config as JSON and guards concurrent access.
 type Store struct {
 	path string
@@ -142,10 +148,12 @@ func NewStore(dir string) (*Store, error) {
 		return nil, fmt.Errorf("read config: %w", err)
 	}
 
-	cfg := DefaultConfig()
-	if err := json.Unmarshal(data, &cfg); err != nil {
+	stored := storedConfig{Config: DefaultConfig()}
+	if err := json.Unmarshal(data, &stored); err != nil {
 		return nil, fmt.Errorf("parse config: %w", err)
 	}
+	cfg := stored.Config
+	cfg.Ports = append(cfg.Ports, stored.PortMappings...)
 	if err := cfg.Validate(); err != nil {
 		return nil, fmt.Errorf("stored config is invalid: %w", err)
 	}
@@ -187,7 +195,16 @@ func (s *Store) Set(cfg Config) error {
 
 // save must be called with s.mu held, or before the store is shared.
 func (s *Store) save() error {
-	data, err := json.MarshalIndent(s.cfg, "", "  ")
+	stored := storedConfig{Config: s.cfg.clone()}
+	stored.Ports = stored.Ports[:0]
+	for _, e := range s.cfg.Ports {
+		if strings.Contains(string(e), ":") {
+			stored.PortMappings = append(stored.PortMappings, e)
+		} else {
+			stored.Ports = append(stored.Ports, e)
+		}
+	}
+	data, err := json.MarshalIndent(stored, "", "  ")
 	if err != nil {
 		return err
 	}

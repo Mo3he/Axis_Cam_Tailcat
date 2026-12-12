@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Forwarded TCP ports also accepts mappings: `8080:80` serves the device's port
+  80 as port 8080, and `5555:10.2.200.213:5555` reaches a host on the local
+  network. Mapping to a host exposes it to every allowed client. Plain ports
+  and saved settings work as before. An invalid entry is now refused with the
+  reason shown; before, the settings page dropped it silently.
+- New Access log setting, off by default. It logs each client allowed or
+  refused and each connection, with the client's key and whether the path is
+  direct or relayed.
 - Declared minimum AXIS OS (`compatibleOsVersions`) lowered from 12.10.68 to 11.11, the oldest AXIS OS the app is device-tested on. AXIS OS before 12.10 ignores the field; on 10.x the settings page cannot reach the app (reverse proxies need 11.8 or later).
 
 ## 0.8.0-1 - 2026-11-30

@@ -49,7 +49,8 @@ The app **forwards ports to the device's own services** instead of
 reimplementing them. Port 80/443 reaches the device web interface and port 22
 reaches the device's own SSH server, so every connection is authenticated by
 the device's normal credentials. The app adds no accounts of its own and needs
-no root privilege.
+no root privilege. A port [mapped to another host](#port-mappings) is the
+exception: only that host's own login protects it.
 
 ## Compatibility
 
@@ -167,7 +168,7 @@ Settings live in **Apps -> Tailcat -> Settings**.
 
 | Setting | Default | Description |
 |---|---|---|
-| Forwarded TCP ports | `80, 443, 554, 22` | Ports proxied to this device's own services. |
+| Forwarded TCP ports | `80, 443, 554, 22` | Ports proxied to this device's own services, or [mapped](#port-mappings) to another port or host. |
 | Start automatically | off | Open the tunnel as soon as the app starts. |
 | Keep the same address | off | Persist the key so the address survives restarts. |
 | Exit node | off | Let clients route to other hosts on the device's network. |
@@ -175,15 +176,53 @@ Settings live in **Apps -> Tailcat -> Settings**.
 | Auto-stop | off | Close the tunnel after inactivity or after a fixed time. |
 | Custom DERP map URL | empty | Use your own relays instead of Tailscale's. |
 | Verbose logging | off | Connection diagnostics to the system log. |
+| Access log | off | Log [who connects and what they reach](#access-log) to the system log. |
 
 Port 554 is forwarded by default, but see the relay caveat below before
 relying on it for video.
+
+### Port mappings
+
+An entry in **Forwarded TCP ports** can be a plain port or a mapping. Separate
+entries with commas.
+
+| Entry | Clients connect to | Traffic goes to |
+|---|---|---|
+| `80` | port 80 | port 80 on this device |
+| `8080:80` | port 8080 | port 80 on this device |
+| `5555:10.2.200.213:5555` | port 5555 | port 5555 on the host `10.2.200.213` |
+
+The host can be an IPv4 address, a host name, or an IPv6 address in brackets.
+Port ranges and Unix sockets are not supported.
+
+**Mapping to a host on the local network exposes that host to every allowed
+client.** If **Allowed client keys** is empty, that is anyone with the address.
+The device's login does not protect the mapped host, so it must have its own.
+Mappings work with the exit node off, and the exit node's allowed subnets do
+not limit them.
+
+### Access log
+
+With **Access log** on, the app writes the same lines as `tailcat serve --log`
+to the system log:
+
+- `[peer]` when a client is allowed, or refused by **Allowed client keys**. A
+  refused key is logged once each time the tunnel runs.
+- `[conn]` when a connection opens and closes, with the client's key, the port
+  or exit node destination, and the path: `direct:` with the client's IP
+  address and port, or `derp:` with the relay region.
+
+The path is the one in use when the connection opens. Connections to ports that
+are not forwarded are normally dropped by the packet filter and not logged. The
+tailcat address is never logged.
 
 ### Where settings are stored
 
 Settings are stored as JSON in the app's `localdata` directory and served by
 the app itself at `/local/Tailcat/api/settings`, reachable only through the
 device's authenticated reverse proxy and restricted to `admin`.
+Port mappings are saved separately from plain ports, so an older version of the
+app still starts after a downgrade; it ignores the mappings.
 
 Nothing uses `/axis-cgi/param.cgi`, so settings behave identically on recorder,
 NVR, and access-control class devices that do not expose it. The trade-off is
@@ -230,9 +269,8 @@ set a custom DERP map URL if you need dependable throughput.
 
 The web UI lists the clients that have connected, with active and total
 connection counts, so an address shared further than intended is visible.
-Whether a given path is direct or relayed is not shown: upstream's
-`Server.Status` reports no peer detail, because it builds its status with
-`WantPeers` unset.
+It does not show whether a path is direct or relayed; the
+[access log](#access-log) does.
 
 ## Build from source
 

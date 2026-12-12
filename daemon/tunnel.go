@@ -136,6 +136,22 @@ func clientKeyOf(remote net.Addr) string {
 type PortInfo struct {
 	Port      int  `json:"port"`
 	Listening bool `json:"listening"`
+
+	// Target is set for a mapping: a camera port, or host:port if LAN is set.
+	// LAN hosts are not probed, so Listening is always false for them.
+	Target string `json:"target,omitempty"`
+	LAN    bool   `json:"lan,omitempty"`
+}
+
+func portInfo(f forward) PortInfo {
+	info := PortInfo{Port: int(f.port), LAN: f.host != ""}
+	if f.mapped {
+		info.Target = f.target()
+	}
+	if !info.LAN {
+		info.Listening = portListening(int(f.targetPort))
+	}
+	return info
 }
 
 // Status is the tunnel state reported to the web UI. Address is included
@@ -210,23 +226,30 @@ func (m *Manager) Start() error {
 		srv.RegionID = tailcfg.DERPRegionID(cfg.RegionID)
 	}
 
-	for _, p := range cfg.Ports {
-		srv.ServedTCPPorts = append(srv.ServedTCPPorts,
-			filter.PortRange{First: uint16(p), Last: uint16(p)})
+	forwards, err := parseForwards(cfg.Ports)
+	if err != nil {
+		m.lastErr = err.Error()
+		return err
 	}
-
-	allowed := make(map[uint16]bool, len(cfg.Ports))
-	for _, p := range cfg.Ports {
-		allowed[uint16(p)] = true
+	served := make(map[uint16]forward, len(forwards))
+	for _, f := range forwards {
+		served[f.port] = f
+		srv.ServedTCPPorts = append(srv.ServedTCPPorts,
+			filter.PortRange{First: f.port, Last: f.port})
 	}
 	srv.OnTCP = func(port uint16) func(net.Conn) {
-		if !allowed[port] {
+		f, ok := served[port]
+		if !ok {
 			return nil
 		}
 		return func(c net.Conn) {
 			key := m.clients.open(c.RemoteAddr())
 			defer m.clients.close(key)
-			proxyCamera(c, port, logf)
+			if f.host != "" {
+				proxyTCP(c, f.target(), logf)
+				return
+			}
+			proxyCamera(c, f.targetPort, logf)
 		}
 	}
 
@@ -289,6 +312,10 @@ func (m *Manager) Start() error {
 		srv.AllowClient = allowedClients.Contains
 	}
 
+	if cfg.AccessLog {
+		attachAccessLog(srv)
+	}
+
 	if err := srv.Start(); err != nil {
 		srv.Close()
 		m.lastErr = err.Error()
@@ -347,8 +374,9 @@ func (m *Manager) Status() Status {
 		Clients:     []ClientInfo{},
 		Ports:       []PortInfo{},
 	}
-	for _, p := range cfg.Ports {
-		st.Ports = append(st.Ports, PortInfo{Port: p, Listening: portListening(p)})
+	forwards, _ := parseForwards(cfg.Ports) // the store only holds valid entries
+	for _, f := range forwards {
+		st.Ports = append(st.Ports, portInfo(f))
 	}
 	if m.srv == nil {
 		return st

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"slices"
@@ -28,7 +29,10 @@ func TestDefaultConfigIsSafe(t *testing.T) {
 	if c.Verbose {
 		t.Error("verbose logging must default to off")
 	}
-	if want := []int{80, 443, 554, 22}; !slices.Equal(c.Ports, want) {
+	if c.AccessLog {
+		t.Error("access log must default to off")
+	}
+	if want := []PortEntry{"80", "443", "554", "22"}; !slices.Equal(c.Ports, want) {
 		t.Errorf("default ports = %v, want %v", c.Ports, want)
 	}
 	if err := c.Validate(); err != nil {
@@ -41,8 +45,8 @@ func TestValidateRejectsUnsafeOrBrokenConfigs(t *testing.T) {
 		name   string
 		mutate func(*Config)
 	}{
-		{"port zero", func(c *Config) { c.Ports = []int{0} }},
-		{"port too high", func(c *Config) { c.Ports = []int{65536} }},
+		{"port zero", func(c *Config) { c.Ports = []PortEntry{"0"} }},
+		{"port too high", func(c *Config) { c.Ports = []PortEntry{"65536"} }},
 		{"unknown exit node mode", func(c *Config) { c.ExitNodeMode = "maybe" }},
 		{"restricted exit node with no prefixes", func(c *Config) {
 			c.ExitNodeMode = ExitNodeRestricted
@@ -73,17 +77,54 @@ func TestValidateRejectsUnsafeOrBrokenConfigs(t *testing.T) {
 
 func TestValidateNormalises(t *testing.T) {
 	c := DefaultConfig()
-	c.Ports = []int{443, 80, 443, 22}
+	c.Ports = []PortEntry{"443", "80", "443", "22"}
 	c.AllowedClients = []string{"  nodekey:aa  ", "", "   "}
 
 	if err := c.Validate(); err != nil {
 		t.Fatalf("validate: %v", err)
 	}
-	if want := []int{22, 80, 443}; !slices.Equal(c.Ports, want) {
+	if want := []PortEntry{"22", "80", "443"}; !slices.Equal(c.Ports, want) {
 		t.Errorf("ports = %v, want deduplicated and sorted %v", c.Ports, want)
 	}
 	if want := []string{"nodekey:aa"}; !slices.Equal(c.AllowedClients, want) {
 		t.Errorf("allowedClients = %q, want %q", c.AllowedClients, want)
+	}
+}
+
+func TestStoredMappingsStayReadableByOlderVersions(t *testing.T) {
+	dir := t.TempDir()
+	store, err := NewStore(dir)
+	if err != nil {
+		t.Fatalf("new store: %v", err)
+	}
+	cfg := store.Get()
+	cfg.Ports = []PortEntry{"80", "8080:443", "5555:10.2.200.213:5555"}
+	if err := store.Set(cfg); err != nil {
+		t.Fatalf("set: %v", err)
+	}
+
+	data, err := os.ReadFile(filepath.Join(dir, "config.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Versions before mappings decode "ports" as []int.
+	var old struct {
+		Ports []int `json:"ports"`
+	}
+	if err := json.Unmarshal(data, &old); err != nil {
+		t.Fatalf("an older version cannot parse the saved file: %v", err)
+	}
+	if !slices.Equal(old.Ports, []int{80}) {
+		t.Errorf("old ports = %v, want [80]", old.Ports)
+	}
+
+	reopened, err := NewStore(dir)
+	if err != nil {
+		t.Fatalf("reopen: %v", err)
+	}
+	want := []PortEntry{"80", "5555:10.2.200.213:5555", "8080:443"}
+	if p := reopened.Get().Ports; !slices.Equal(p, want) {
+		t.Errorf("ports after reload = %v, want %v", p, want)
 	}
 }
 
@@ -99,7 +140,7 @@ func TestStoreRoundTripsAndIsolatesCopies(t *testing.T) {
 	}
 
 	cfg := store.Get()
-	cfg.Ports = []int{8080}
+	cfg.Ports = []PortEntry{"8080"}
 	cfg.AutoStopMode = AutoStopAbsolute
 	cfg.AutoStopMinutes = 30
 	if err := store.Set(cfg); err != nil {
@@ -108,8 +149,8 @@ func TestStoreRoundTripsAndIsolatesCopies(t *testing.T) {
 
 	// Mutating a returned copy must not affect stored state.
 	got := store.Get()
-	got.Ports[0] = 9999
-	if store.Get().Ports[0] != 8080 {
+	got.Ports[0] = "9999"
+	if store.Get().Ports[0] != "8080" {
 		t.Error("Get returned a slice aliasing internal state")
 	}
 
@@ -117,7 +158,7 @@ func TestStoreRoundTripsAndIsolatesCopies(t *testing.T) {
 	if err != nil {
 		t.Fatalf("reopen: %v", err)
 	}
-	if p := reopened.Get().Ports; !slices.Equal(p, []int{8080}) {
+	if p := reopened.Get().Ports; !slices.Equal(p, []PortEntry{"8080"}) {
 		t.Errorf("ports after reload = %v, want [8080]", p)
 	}
 	if reopened.Get().AutoStopMinutes != 30 {
