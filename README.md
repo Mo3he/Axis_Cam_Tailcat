@@ -166,6 +166,7 @@ Settings live in **Apps -> Tailcat -> Settings**.
 | Allowed client keys | empty | Restrict the tunnel to listed client node keys. |
 | Auto-stop | off | Close the tunnel after inactivity or after a fixed time. |
 | Custom DERP map URL | empty | Use your own relays instead of Tailscale's. |
+| `regionId` | `0` | DERP region ID, applied when greater than 0. Not on the settings page; set it through the settings API. |
 | Verbose logging | off | Connection diagnostics to the system log. |
 | Access log | off | Log [who connects and what they reach](#access-log) to the system log. |
 
@@ -272,14 +273,9 @@ Docker or Podman is required; the Axis ACAP Native SDK image does the build.
 ARCHES=aarch64 ./build.sh  # a single architecture
 ```
 
-The Go toolchain must be 1.27.1 or newer, which is what upstream tailcat
+The Go toolchain must be 1.27.4 or newer, which is what `go.mod`
 requires. The build derives its trim tags from the pinned tailcat module's own
 `build-tags.txt` so they stay correct across upstream version bumps.
-
-### CI
-
-Every push builds both architectures and uploads the packages as workflow
-artifacts. Pushing a `v*` tag creates a release with the packages attached.
 
 ## Links
 
