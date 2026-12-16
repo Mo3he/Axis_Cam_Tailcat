@@ -1,7 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.8.0-2 - 2026-12-16
 
+- Changes to the app; still upstream 0.8.0.
 - Forwarded TCP ports also accepts mappings: `8080:80` serves the device's port
   80 as port 8080, and `5555:10.2.200.213:5555` reaches a host on the local
   network. Mapping to a host exposes it to every allowed client. Plain ports
