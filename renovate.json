@@ -50,6 +50,12 @@
       "matchManagers": ["gomod"],
       "matchPackageNames": ["gvisor.dev/gvisor"],
       "enabled": false
+    },
+    {
+      "description": "golang.org/x/crypto 0.60.0+ panics in nacl/box.Precompute on a low-order peer disco key in tailscale.com. Keep the go.mod replace at 0.59.0; remove this rule and the replace when tailscale.com handles that error.",
+      "matchManagers": ["gomod"],
+      "matchPackageNames": ["golang.org/x/crypto"],
+      "allowedVersions": "<0.60.0"
     }
   ]
 }

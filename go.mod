@@ -60,4 +60,4 @@ require (
 // crypto 0.60 makes nacl/box.Precompute panic on a low-order key, and
 // tailscale.com computes shared keys from peers' disco keys with it. Remove
 // when tailscale.com handles that error.
-replace golang.org/x/crypto => golang.org/x/crypto v0.61.0
+replace golang.org/x/crypto => golang.org/x/crypto v0.59.0
