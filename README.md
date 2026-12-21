@@ -205,6 +205,10 @@ protection depends on the address staying secret.
   address, so update the clients first.
 - Turning it on or off changes the address, also with **Keep the same address**
   on. Send clients the new one.
+- Turning it on does not lock anyone out: with **Keep the same address** on, the
+  key stays the same, and whoever has the old address can work out the new one.
+  To take access away, click **Forget pinned address** (a new key) or set
+  **Allowed client keys**.
 - The address is still the credential: anyone who has it can connect, unless
   you set **Allowed client keys**.
 - Upstream calls the mode experimental.
