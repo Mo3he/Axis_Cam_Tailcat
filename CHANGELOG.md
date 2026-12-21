@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- New **Hybrid post-quantum mode** setting, off by default (experimental
+  upstream). Clients need tailcat 0.8.0 or later: version 0.7.0 and older can't
+  connect to a camera that has it on. Turning it on or off changes the address.
+
 ## 0.8.0-2 - 2026-12-16
 
 - Changes to the app; still upstream 0.8.0.

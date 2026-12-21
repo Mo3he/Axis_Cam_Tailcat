@@ -166,6 +166,7 @@ Settings live in **Apps -> Tailcat -> Settings**.
 | Allowed client keys | empty | Restrict the tunnel to listed client node keys. |
 | Auto-stop | off | Close the tunnel after inactivity or after a fixed time. |
 | Custom DERP map URL | empty | Use your own relays instead of Tailscale's. |
+| Hybrid post-quantum mode | off | Use tailcat's experimental [hybrid handshake](#hybrid-post-quantum-mode). Clients need tailcat 0.8.0 or later. |
 | `regionId` | `0` | DERP region ID, applied when greater than 0. Not on the settings page; set it through the settings API. |
 | Verbose logging | off | Connection diagnostics to the system log. |
 | Access log | off | Log [who connects and what they reach](#access-log) to the system log. |
@@ -192,6 +193,21 @@ client.** If **Allowed client keys** is empty, that is anyone with the address.
 The device's login does not protect the mapped host, so it must have its own.
 Mappings work with the exit node off, and the exit node's allowed subnets do
 not limit them.
+
+### Hybrid post-quantum mode
+
+With this on, connections use WireGuard with the ML-KEM-768 key exchange added,
+the same as `tailcat serve --hybrid`. It protects recorded traffic against a
+future quantum computer even if the address becomes known. With it off, that
+protection depends on the address staying secret.
+
+- **Clients need tailcat 0.8.0 or later.** Version 0.7.0 and older can't use the
+  address, so update the clients first.
+- Turning it on or off changes the address, also with **Keep the same address**
+  on. Send clients the new one.
+- The address is still the credential: anyone who has it can connect, unless
+  you set **Allowed client keys**.
+- Upstream calls the mode experimental.
 
 ### Access log
 

@@ -52,6 +52,10 @@ type Config struct {
 
 	// AccessLog logs who connects and what they reach; see accessLog.
 	AccessLog bool `json:"accessLog"`
+
+	// Hybrid uses tailcat's experimental hybrid post-quantum handshake.
+	// Clients up to v0.7.0 cannot use the address it gives.
+	Hybrid bool `json:"hybrid"`
 }
 
 // DefaultConfig is safe by default: nothing is exposed until Start, the
@@ -68,6 +72,7 @@ func DefaultConfig() Config {
 		AutoStopMinutes: 60,
 		Verbose:         false,
 		AccessLog:       false,
+		Hybrid:          false,
 	}
 }
 

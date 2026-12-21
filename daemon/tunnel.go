@@ -221,6 +221,7 @@ func (m *Manager) Start() error {
 		PresharedKey: priv.Public.PresharedKey,
 		Logf:         logf,
 		DERPMapURL:   cfg.DERPMapURL,
+		Hybrid:       cfg.Hybrid,
 	}
 	if cfg.RegionID > 0 {
 		srv.RegionID = tailcfg.DERPRegionID(cfg.RegionID)
