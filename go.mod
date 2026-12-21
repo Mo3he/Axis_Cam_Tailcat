@@ -4,7 +4,7 @@ go 1.27.4
 
 require (
 	github.com/tailscale/tailcat v0.8.0
-	tailscale.com v1.106.5
+	tailscale.com v1.106.7
 )
 
 require (
@@ -14,7 +14,7 @@ require (
 	github.com/anmitsu/go-shlex v0.0.0-20200514113438-38f4b401e2be // indirect
 	github.com/coder/websocket v1.8.15 // indirect
 	github.com/creachadair/msync v0.10.1 // indirect
-	github.com/creack/pty v1.1.24 // indirect
+	github.com/creack/pty v1.1.25-0.20260601142114-9246436fffe8 // indirect
 	github.com/dblohm7/wingoes v0.0.0-20260526185140-fb298caac7ca // indirect
 	github.com/fxamacker/cbor/v2 v2.9.4 // indirect
 	github.com/gaissmai/bart v0.29.1 // indirect
