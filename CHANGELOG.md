@@ -12,6 +12,10 @@
 - New **Hybrid post-quantum mode** setting, off by default (experimental
   upstream). Clients need tailcat 0.8.0 or later: version 0.7.0 and older can't
   connect to a camera that has it on. Turning it on or off changes the address.
+- New look for the app's page, like Event Engine and the camera's own pages: a
+  menu on the left (Connection, Settings), the state of the tunnel always at the
+  top, light and dark, and a layout for phones. All settings and functions are
+  the same.
 
 ## 0.8.0-2 - 2026-12-16
 
