@@ -223,6 +223,14 @@
         </label>
 
         <div class="check">
+          <input type="checkbox" id="hybrid" />
+          <label for="hybrid" style="margin:0">Hybrid post-quantum mode (experimental)
+            <span>Clients need tailcat 0.8.0 or later: version 0.7.0 and older can't
+              connect. Turning this on or off changes the address.</span>
+          </label>
+        </div>
+
+        <div class="check">
           <input type="checkbox" id="verbose" />
           <label for="verbose" style="margin:0">Verbose logging
             <span>Logs connection diagnostics to the system log. The address is never logged.</span>
@@ -379,6 +387,7 @@
         $("derpMapUrl").value = c.derpMapUrl || "";
         $("verbose").checked = !!c.verbose;
         $("accessLog").checked = !!c.accessLog;
+        $("hybrid").checked = !!c.hybrid;
         syncExitNode();
       }
 
@@ -429,6 +438,7 @@
           derpMapUrl: $("derpMapUrl").value.trim(),
           verbose: $("verbose").checked,
           accessLog: $("accessLog").checked,
+          hybrid: $("hybrid").checked,
         };
         if (body.exitNodeMode === "full" &&
             !confirm("Full exit node access lets any client with the address reach this device's entire network. Continue?")) {

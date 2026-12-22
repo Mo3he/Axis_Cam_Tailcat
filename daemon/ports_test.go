@@ -118,6 +118,9 @@ func TestStoredPortsFormat(t *testing.T) {
 	if cfg.AccessLog {
 		t.Error("access log is on for settings saved without it")
 	}
+	if cfg.Hybrid {
+		t.Error("hybrid mode is on for settings saved without it")
+	}
 	check := func(ports []PortEntry, want string) {
 		t.Helper()
 		if got, err := json.Marshal(ports); err != nil || string(got) != want {
@@ -149,12 +152,12 @@ func TestSettingsAPIPorts(t *testing.T) {
 		return w.Code, w.Body.String()
 	}
 
-	if code, body := post(`{"ports":[80,"443","8080:80"],"accessLog":true}`); code != http.StatusOK {
+	if code, body := post(`{"ports":[80,"443","8080:80"],"accessLog":true,"hybrid":true}`); code != http.StatusOK {
 		t.Fatalf("valid ports: %d %s", code, body)
 	}
 	want := []PortEntry{"80", "443", "8080:80"}
-	if got := store.Get(); !slices.Equal(got.Ports, want) || !got.AccessLog {
-		t.Errorf("stored ports %q, accessLog %v", got.Ports, got.AccessLog)
+	if got := store.Get(); !slices.Equal(got.Ports, want) || !got.AccessLog || !got.Hybrid {
+		t.Errorf("stored ports %q, accessLog %v, hybrid %v", got.Ports, got.AccessLog, got.Hybrid)
 	}
 
 	for _, bad := range []string{`"5555::5555"`, `70000`, `-1`, `null`, `{}`, `"x"`} {

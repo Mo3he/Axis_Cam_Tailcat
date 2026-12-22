@@ -9,6 +9,9 @@
   The camera's own API can still be misused this way, which Axis
   [can't change](https://www.axis.com/files/faq/Advisory_Cross-Site_Request_Forgery.pdf):
   don't open other websites while logged in as an administrator.
+- New **Hybrid post-quantum mode** setting, off by default (experimental
+  upstream). Clients need tailcat 0.8.0 or later: version 0.7.0 and older can't
+  connect to a camera that has it on. Turning it on or off changes the address.
 
 ## 0.8.0-2 - 2026-12-16
 

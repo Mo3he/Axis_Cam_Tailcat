@@ -32,6 +32,9 @@ func TestDefaultConfigIsSafe(t *testing.T) {
 	if c.AccessLog {
 		t.Error("access log must default to off")
 	}
+	if c.Hybrid {
+		t.Error("hybrid mode must default to off, older clients cannot use it")
+	}
 	if want := []PortEntry{"80", "443", "554", "22"}; !slices.Equal(c.Ports, want) {
 		t.Errorf("default ports = %v, want %v", c.Ports, want)
 	}
