@@ -16,6 +16,9 @@
   menu on the left (Connection, Settings), the state of the tunnel always at the
   top, light and dark, and a layout for phones. All settings and functions are
   the same.
+- The page tells when there is a newer version, with a link to it, and has a
+  *Check for updates* button. The browser asks GitHub at most once a day.
+- The menu can be reduced to its icons, with the button at the left of the header.
 
 ## 0.8.0-2 - 2026-12-16
 

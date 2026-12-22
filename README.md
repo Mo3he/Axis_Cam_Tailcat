@@ -73,6 +73,10 @@ Download the EAP matching the device architecture from the
 3. Upload the EAP and start the app.
 4. Open the app settings, press **Start**, and copy the address.
 
+The settings page tells when there is a newer version. For that, the browser that
+shows the page (not the camera) asks GitHub for the newest release, at most once a day
+and when you press *Check for updates*.
+
 ## Connecting to the device
 
 The device side is this ACAP. The client side is the
