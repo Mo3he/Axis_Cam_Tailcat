@@ -1,7 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.8.0-3 - 2026-12-22
 
+- Changes to the app; still upstream 0.8.0.
 - **Security:** another website could change the app's settings through the
   browser of somebody who was logged in to the camera. Changes now need the
   header `X-Tailcat-Action`, which other websites can't send. Scripts that change
