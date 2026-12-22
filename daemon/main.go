@@ -81,11 +81,23 @@ func main() {
 	mgr.Stop()
 }
 
+// Required on every request that changes something. HTML forms cannot set
+// custom headers, and a cross-origin fetch that does needs a CORS preflight,
+// which the camera's web server rejects, so other sites cannot change settings
+// with an admin's session.
+const actionHeader = "X-Tailcat-Action"
+
 // newAPI routes on the last path segment because the reverseProxy may or may
 // not forward the "api" prefix.
 func newAPI(store *Store, mgr *Manager) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
+
+		if r.Method != http.MethodGet && r.Method != http.MethodHead && r.Header.Get(actionHeader) == "" {
+			log.Printf("rejected %s without %s header", r.Method, actionHeader)
+			writeError(w, http.StatusForbidden, "missing "+actionHeader+" header")
+			return
+		}
 
 		switch lastSegment(r.URL.Path) {
 		case "settings":

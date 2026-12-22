@@ -438,7 +438,7 @@
         try {
           const r = await api("settings", {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: { "Content-Type": "application/json", "X-Tailcat-Action": "save" },
             body: JSON.stringify(body),
           });
           const data = await r.json();
@@ -455,7 +455,7 @@
 
       async function post(path) {
         try {
-          const r = await api(path, { method: "POST" });
+          const r = await api(path, { method: "POST", headers: { "X-Tailcat-Action": "run" } });
           const data = await r.json();
           if (!r.ok) throw new Error(data.error || path + " failed");
           renderStatus(data);

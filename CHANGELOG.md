@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- **Security:** another website could change the app's settings through the
+  browser of somebody who was logged in to the camera. Changes now need the
+  header `X-Tailcat-Action`, which other websites can't send. Scripts that change
+  settings through `api/` must send it too, with any value.
+
 ## 0.8.0-2 - 2026-12-16
 
 - Changes to the app; still upstream 0.8.0.
