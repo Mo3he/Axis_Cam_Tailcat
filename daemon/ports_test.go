@@ -148,7 +148,9 @@ func TestSettingsAPIPorts(t *testing.T) {
 	api := newAPI(store, NewManager(store, dir))
 	post := func(body string) (int, string) {
 		w := httptest.NewRecorder()
-		api.ServeHTTP(w, httptest.NewRequest(http.MethodPost, "/api/settings", strings.NewReader(body)))
+		r := httptest.NewRequest(http.MethodPost, "/api/settings", strings.NewReader(body))
+		r.Header.Set(actionHeader, "save")
+		api.ServeHTTP(w, r)
 		return w.Code, w.Body.String()
 	}
 
