@@ -179,6 +179,11 @@ Settings live in **Apps -> Tailcat -> Settings**.
 Port 554 is forwarded by default, but see the relay caveat below before
 relying on it for video.
 
+With **Keep the same address** on, a client that was already running when the
+tunnel restarted stays silent (seen with tailcat 0.8.0, also without this app).
+Stop the client and start it again with the same address. See
+[tailcat issue 159](https://github.com/tailscale/tailcat/issues/159).
+
 ### Port mappings
 
 An entry in **Forwarded TCP ports** can be a plain port or a mapping. Separate
