@@ -156,7 +156,9 @@ tailcat cp <tc-addr>:/path/to/file .
 ```
 
 Uses the device's own SFTP over the tunnel, so the same credentials and the
-same permissions apply as a local login.
+same permissions apply as a local login. `tailcat cp` takes no user name: set
+the device user as `User` in your `~/.ssh/config`, or it logs in with your name
+on the computer.
 
 ## Configuration
 
